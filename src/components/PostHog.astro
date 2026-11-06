@@ -2,9 +2,11 @@
 const PUBLIC_POSTHOG_KEY = import.meta.env.PUBLIC_POSTHOG_KEY;
 const PUBLIC_POSTHOG_HOST = '/zen-route';
 const PUBLIC_POSTHOG_UI_HOST = import.meta.env.PUBLIC_POSTHOG_UI_HOST || 'https://us.posthog.com';
+// Inline scripts are not processed, so import.meta is unavailable inside them: resolve it here.
+const POSTHOG_DEBUG = import.meta.env.DEV;
 ---
 
-<script define:vars={{ PUBLIC_POSTHOG_KEY, PUBLIC_POSTHOG_HOST, PUBLIC_POSTHOG_UI_HOST }} is:inline>
+<script define:vars={{ PUBLIC_POSTHOG_KEY, PUBLIC_POSTHOG_HOST, PUBLIC_POSTHOG_UI_HOST, POSTHOG_DEBUG }} is:inline>
   if (!window.__posthog_initialized) {
     window.__posthog_initialized = true;
 
@@ -34,7 +36,7 @@ const PUBLIC_POSTHOG_UI_HOST = import.meta.env.PUBLIC_POSTHOG_UI_HOST || 'https:
       capture_pageleave: true,
       capture_exceptions: true,
       session_recording: { maskAllInputs: false },
-      debug: import.meta.env.DEV,
+      debug: POSTHOG_DEBUG,
     });
 
     const attribution = () => {
