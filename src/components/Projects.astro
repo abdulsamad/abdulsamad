@@ -39,8 +39,18 @@ import { githubProfileUrl } from '@utils/github';
 </section>
 
 <script>
-  import { navigate } from 'astro:transitions/client';
   import projectData from '@data/projects.json';
+
+  // Opening/closing only rewrites ?project= on the current history entry. Routing it through the ClientRouter
+  // (navigate) makes it a page navigation, which refetches the page and scrolls to the top. history.state is
+  // passed through so the router keeps its index and saved scroll position for this entry.
+  const projectParam = 'project';
+  const setProjectParam = (slug: string | null) => {
+    const url = new URL(window.location.href);
+    if (slug) url.searchParams.set(projectParam, slug);
+    else url.searchParams.delete(projectParam);
+    history.replaceState(history.state, '', url);
+  };
 
   const initialiseProjectModal = () => {
     const grid = document.querySelector<HTMLElement>('#project-grid');
@@ -76,20 +86,20 @@ import { githubProfileUrl } from '@utils/github';
       window.portfolioAnalytics?.capture('portfolio_project_details_opened', { project_slug: project.slug, interaction_method: method });
     };
 
-    const requestedProject = new URL(window.location.href).searchParams.get('project');
+    const requestedProject = new URL(window.location.href).searchParams.get(projectParam);
     if (requestedProject) openProject(requestedProject, 'deep_link');
     if (!grid.dataset.modalReady) {
       grid.dataset.modalReady = 'true';
       grid.addEventListener('click', (event) => {
         const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-project-open]');
         const slug = button?.closest<HTMLElement>('[data-project-card]')?.dataset.projectRepo;
-        if (slug) navigate(`${window.location.pathname}?project=${encodeURIComponent(slug)}`);
+        if (slug) { setProjectParam(slug); openProject(slug, 'card'); }
       });
     }
     if (!modal.dataset.modalReady) {
       modal.dataset.modalReady = 'true';
       modal.addEventListener('click', (event) => { if (event.target === modal) modal.close(); });
-      modal.addEventListener('close', () => { document.documentElement.classList.remove('project-modal-open'); if (new URL(window.location.href).searchParams.has('project')) navigate(window.location.pathname); });
+      modal.addEventListener('close', () => { document.documentElement.classList.remove('project-modal-open'); if (new URL(window.location.href).searchParams.has(projectParam)) setProjectParam(null); });
     }
   };
 
