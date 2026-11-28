@@ -11,9 +11,9 @@ I work across frontend product development with TypeScript, React and modern bac
 
 ## What I work with
 
-**Frontend:** React · TypeScript · JavaScript · Astro · Tailwind CSS
-**Backend:** Node.js · Express · PostgreSQL · MongoDB
-**Tools:** Git · Docker · CI/CD
+**Frontend:** React · TypeScript · JavaScript · Astro ·
+**Backend:** Node.js · Hono · PostgreSQL ·
+**Tools:** AI · Git · Docker · CI/CD ·
 
 I care about clear systems, thoughtful interfaces, and code that stays maintainable as products grow.
 
