@@ -33,11 +33,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--brand-primary-3
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; padding-bottom: 1.4rem; border-bottom: 1px solid var(--color-border); }
 .eyebrow, .project-index, .principle-number { margin: 0; color: var(--brand-primary-300); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 .section-heading h2 { margin: 0.35rem 0 0; font-size: clamp(1.55rem, 3vw, 2.15rem); letter-spacing: -0.04em; line-height: 1.1; }
-.section-link { display: inline-flex; align-items: center; min-height: 2.5rem; flex: 0 0 auto; color: var(--color-text-muted); font-size: 0.9rem; text-decoration: none; }
-.section-link:hover { color: var(--color-text); }
-.section-link span { margin-left: 0.35rem; color: var(--brand-primary-300); }
 .section-meta { color: var(--color-text-muted); font-size: 0.8rem; }
 .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.projects-more { display: flex; justify-content: center; margin-top: 2rem; }
+@media (width > 42rem) { .project-card:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc((100% - 1rem) / 2); } }
 .project-card { position: relative; min-height: 25rem; border: 1px solid var(--color-border); background: linear-gradient(145deg, color-mix(in srgb, var(--color-surface) 92%, transparent), color-mix(in srgb, var(--color-bg) 60%, transparent)); transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast); }
 .project-card:hover { border-color: var(--color-border-strong); box-shadow: var(--shadow-card-hover); }
 .project-card-button { transition: transform 140ms var(--ease-out); display: flex; width: 100%; min-height: 25rem; flex-direction: column; align-items: stretch; padding: 1.5rem; border: 0; background: transparent; color: inherit; cursor: pointer; text-align: left; }

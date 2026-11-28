@@ -84,5 +84,51 @@
         "localForage"
       ]
     }
+  },
+  {
+    "name": "ClearScan",
+    "slug": "clearscan",
+    "context": "In-browser PDF OCR - No backend",
+    "outcome": "Makes scanned PDFs searchable and copy-pasteable without uploading a single file.",
+    "description": "A static web app that re-reads scanned PDFs with Tesseract in the browser and writes an accurate, searchable text layer back into the same file, with nothing sent to a server.",
+    "homepageUrl": "https://clearscan.abdulsamad.dev",
+    "githubUrl": "https://github.com/abdulsamad/clear-scan",
+    "details": {
+      "highlights": [
+        "Replaces a scan's garbled hidden text with a fresh OCR layer, leaving the page images pixel-identical",
+        "Desktop-grade accuracy: matches the native Tesseract CLI on a public 383-page benchmark, at 2.16% character error rate on typical office scans",
+        "123 languages: 25 hosted on the site, the rest downloaded once, hash-checked, and cached, with up to four mixed per document",
+        "Batch drop several PDFs, each producing a searchable PDF and a plain-text file",
+        "Handles big documents, tested on a 1,244-page, 116 MB scanned journal, and output usually comes out smaller than the input",
+        "Survives a closed tab: drop the same file again and it continues from the last finished page",
+        "Average OCR confidence per file, with low-confidence pages flagged for review",
+        "Pages that already carry real text are kept exactly as they are"
+      ],
+      "problem": "Many scanned PDFs already carry a hidden text layer, but it is often bad OCR: garbled words, wrong characters, and broken copy-paste. Fixing it usually means installing desktop tools like OCRmyPDF or uploading private documents to an online converter. ClearScan does the same job as ocrmypdf --redo-ocr in a browser tab, so the files never leave the computer.",
+      "architecture": "A static site on Cloudflare Pages with no application backend, split into a UI-free pipeline package and a small web app. Each page is rendered at 300 dpi with PDF.js, including JPEG 2000 and JBIG2 scans, then recognized by Tesseract.js running as WebAssembly in parallel Web Workers. The old invisible text is stripped from the page's content streams, and Tesseract's own text-only PDF layer is overlaid with pdf-lib, handling crop boxes and rotated pages. Recognition and assembly are separate phases, so finished pages are stored in IndexedDB and a job can resume. The only server code is one small function that counts anonymous usage.",
+      "engineering": [
+        "Privacy enforced, not promised: the Content-Security-Policy allows only the site and one pinned model folder, and an end-to-end test asserts other hosts are blocked",
+        "Every OCR model is verified against a committed SHA-256 before use",
+        "Accuracy gate: every pull request runs the benchmark against a committed baseline in a pinned browser and Tesseract build",
+        "Only invisible text (render mode 3) is removed from old layers, including inside Form XObjects, so visible content is never altered",
+        "Resume keyed on the file's SHA-256, model hashes, options, and a pipeline version, tested by closing the tab mid-run in Chromium, Firefox, and WebKit",
+        "About a 21 KB initial page, with the OCR engine and languages preloading quietly unless the browser is saving data",
+        "Content-hashed and version-pinned asset URLs keep a one-year browser cache safe across upgrades",
+        "Anonymous usage counting with rounded size and page count only, no file names or IDs, and skipped under Global Privacy Control",
+        "Risks measured before building: spikes for memory, storage, CSP, and orientation, recorded in 13 architecture decision records"
+      ],
+      "technologies": [
+        "Tesseract.js",
+        "WebAssembly",
+        "PDF.js",
+        "pdf-lib",
+        "TypeScript 7",
+        "Vite",
+        "IndexedDB",
+        "Cloudflare Pages",
+        "Playwright",
+        "Vitest"
+      ]
+    }
   }
 ]

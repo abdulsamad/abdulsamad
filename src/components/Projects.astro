@@ -6,7 +6,6 @@ import { githubProfileUrl } from '@utils/github';
 <section class="projects" id="projects" aria-labelledby="projects-title" data-analytics-section="projects" data-reveal>
   <div class="section-heading">
     <div><p class="eyebrow">Selected work</p><h2 id="projects-title">Tools built around real friction.</h2></div>
-    <a class="section-link" href={githubProfileUrl} target="_blank" rel="noopener">View all <span aria-hidden="true">↗</span></a>
   </div>
   <div class="project-grid" id="project-grid">
     {projects.map((project, index) => (
@@ -24,6 +23,9 @@ import { githubProfileUrl } from '@utils/github';
         {project.githubUrl && <a class="project-card-github" href={project.githubUrl} target="_blank" rel="noopener" aria-label={`View ${project.name} on GitHub`}>GitHub ↗</a>}
       </article>
     ))}
+  </div>
+  <div class="projects-more">
+    <a class="button" href={githubProfileUrl} target="_blank" rel="noopener" data-track="portfolio_cta_clicked" data-track-cta="github" data-track-surface="projects">More on GitHub <span aria-hidden="true">↗</span></a>
   </div>
 
   <dialog class="project-modal" id="project-modal" aria-labelledby="project-modal-title">
