@@ -1,6 +1,6 @@
 ---
 import projects from '@data/projects.json';
-import { githubProfileUrl } from '@utils/github';
+import { githubRepositoriesUrl } from '@utils/github';
 ---
 
 <section class="projects" id="projects" aria-labelledby="projects-title" data-analytics-section="projects" data-reveal>
@@ -25,7 +25,7 @@ import { githubProfileUrl } from '@utils/github';
     ))}
   </div>
   <div class="projects-more">
-    <a class="button" href={githubProfileUrl} target="_blank" rel="noopener" data-track="portfolio_cta_clicked" data-track-cta="github" data-track-surface="projects">More on GitHub <span aria-hidden="true">↗</span></a>
+    <a class="button" href={githubRepositoriesUrl} target="_blank" rel="noopener" data-track="portfolio_cta_clicked" data-track-cta="github" data-track-surface="projects">More on GitHub <span aria-hidden="true">↗</span></a>
   </div>
 
   <dialog class="project-modal" id="project-modal" aria-labelledby="project-modal-title">
