@@ -9,30 +9,32 @@
     "details": {
       "highlights": [
         "One-click realistic names, emails, addresses, dates, phone numbers, and payment test data, plus a repeat of the last fill that survives reloads",
-        "Framework-aware writes keep React and Vue-style controlled inputs in sync",
-        "Drives ARIA comboboxes, calendars, switches, sliders, and radio groups like a user would",
+        "Framework-aware writes keep React and Vue-style controlled inputs in sync, and ARIA comboboxes, calendars, switches, sliders, and radio groups are driven like a user would",
         "Rich-text support for ProseMirror, Lexical, Slate, Quill, Trix, and contenteditable",
+        "Reads labels in English, Spanish, French, German, Portuguese, Italian, Dutch, and Japanese, including plain text beside a field, so a role, salary, LinkedIn URL, or IP address gets fitting data instead of random words",
+        "Generated names and text follow the page's language, from Arabic and Urdu to Japanese, Korean, and Chinese",
         "Record a Recipe by using a widget once: clicks, keys, and waits become safe declarative steps, with no eval or remote code",
         "Profiles, Actions, and Recipes turn repeated test flows into reusable workflows, built with an element picker and live on-page step outlines",
+        "Opt-in on-device AI: Gemini Nano maps the fields normal autofill cannot classify, suggests Action names, and reviews recorded Recipe steps, taking mapping from 41% to 98% of fields on pages without built-in keywords",
         "Built-in Stripe test-card Actions for success, declined, and 3D Secure flows that only appear on test-mode checkouts",
-        "Field detection reads labels in English, Spanish, French, German, Portuguese, Italian, Dutch, and Japanese",
-        "Fill-only by default: ignore fields or whole containers by word or CSS selector, fill a single field from the right-click menu, and never submit unless you turn that on"
+        "Fill-only by default: ignore fields or whole containers by word or CSS selector, globally or per Action, fill a single field from the right-click menu, and never submit unless you turn that on"
       ],
       "problem": "Realistic form testing breaks down on modern UIs. Controlled React inputs ignore naive value writes, custom selects and date pickers are not real form controls, and checkout fields often mount only after you interact with the page. Testers end up retyping the same data by hand or maintaining brittle scripts.",
-      "architecture": "A Chrome extension split across popup, settings, side panel, and a background service worker. Content scripts own every DOM mutation, one per frame. Fills run through an ordered strategy pipeline: native inputs first, then a DOM quiet-period and a second pass for late-mounted controls, then user Recipes, widget adapters, and editor-aware insertion. A failure on one element is logged and skipped instead of aborting the whole form. Everything lives in chrome.storage.local, with no application backend. The side panel hosts the Action and Recipe builders, where a recorder captures interactions on the page and turns them into reviewable steps. An experimental, off-by-default mapper can run Gemini Nano on-device through Chrome's Prompt API, and its output is saved as a normal Action, so running an Action never needs the model.",
+      "architecture": "A Chrome extension split across popup, settings, a side-panel builder, and a background service worker, with the fill engine in its own workspace package. Content scripts own every DOM mutation, one per frame. Fills run through an ordered strategy pipeline: native inputs first, then a DOM quiet-period and a second pass for late-mounted controls, then user Recipes, widget adapters, and editor-aware insertion. A failure on one element is logged and skipped instead of aborting the whole form. Everything lives in chrome.storage.local, with no application backend. The builder hosts the Action and Recipe editors, where a recorder captures interactions on the page and turns them into reviewable steps. With the experimental On-device AI setting on, Gemini Nano runs locally through Chrome's Prompt API, but only for fields the heuristics cannot classify: it names each one in plain English, and the engine's own rules decide what that name means. The result is saved as a normal Action, so running an Action never needs the model.",
       "engineering": [
         "Failure-isolated pipeline: one broken field never takes down the rest of the form",
         "Deterministic value resolution: Actions and profile rules outrank heuristics, so results are predictable",
+        "The model reads, the rules decide: AI answers pass through the engine's own rule tables with vetoes for field kind, sensitivity, section topic, and ID numbers, so a wrong answer cannot change a fill",
+        "AI evals measure how often the model changes a heuristic mapping, how many changes fix or break a field, and p50/p90 latency, while a snapshot test pins every eval page's autofill output",
         "Automation health: every Action and Recipe reports when it last worked, or the exact step and reason it stopped",
         "One URL matcher shared by Actions, Recipes, and Field rules, so an Action never runs on a page it no longer matches",
         "Recipe imports are validated and reviewed before saving, all or nothing",
         "Privacy by design: no application server, and on-device Gemini Nano means page contents are never transmitted for mapping",
-        "Typed, command-scoped messaging between extension contexts, with the fill engine loaded on demand",
-        "Tested in real Chromium with Playwright, including a real Radix Select, shadow DOM, and iframes",
-        "Enforced 90% coverage floors across statements, branches, functions, and lines",
+        "The fill engine is loaded on demand and keeps all per-fill state in one run object, with typed, command-scoped messaging between extension contexts",
+        "Tested in real Chromium with Playwright, including a real Radix Select, shadow DOM, and iframes, behind enforced 90% coverage floors",
         "Tagged releases are tested, packaged, and published to the Chrome Web Store through CI"
       ],
-      "technologies": ["React", "Vite", "TypeScript", "Gemini Nano", "Faker", "shadcn/Radix"]
+      "technologies": ["React", "Vite", "TypeScript", "Gemini Nano", "Faker", "shadcn/Radix", "Playwright", "Vitest"]
     }
   },
   {
@@ -50,12 +52,13 @@
         "Experiment controls: per-model temperature, token limit, and profile, one to three samples each, image inputs, and follow-up turns",
         "Prompt suites with a results report covering per-model wins, rubric scores, latency, speed, cost, and a per-prompt outcome grid, plus JSON or CSV export",
         "Review image and video runs in a full-screen viewer and vote without leaving it",
-        "Gemini, OpenAI, Anthropic, Mistral, DeepSeek, and OpenRouter keys plus local Ollama models, with models discovered from each key or server",
-        "Full chat workspace: per-thread models, profiles, and languages, background streaming across threads, rich Markdown, image and video generation, and file attachments",
-        "Threads, history, and keys stay in your browser, with an encrypted BYOK vault and optional passkey unlock"
+        "Gemini, OpenAI, Anthropic, Mistral, DeepSeek, and OpenRouter keys plus local Ollama models, with models discovered from each key or server, no account needed, and OpenRouter connected by signing in instead of copying a key",
+        "Full chat workspace: per-thread models, profiles, languages, and context length, background streaming across threads, edit and regenerate, image and video generation, and drag-and-drop file attachments",
+        "Rich answers: Markdown, math, sandboxed HTML previews, and SVG and Mermaid diagrams that open full screen to pan and zoom, with each chat's speed and time to first token",
+        "Threads, history, and keys stay in your browser, in an encrypted BYOK vault unlocked by one or more passkeys or an optional backup passphrase"
       ],
       "problem": "I built Polychat for my own model testing. When a new model ships, I use it to check how fast it really is and how good its answers are against the ones I already use, often through OpenRouter or locally through Ollama. Blind judging keeps the comparison honest, since I rate answers before seeing which model wrote them. It also replaces juggling separate provider apps, and keeps conversations and API keys on my device.",
-      "architecture": "A React 19 and React Router 8 SPA on Cloudflare Pages, with Jotai state and a TipTap composer. Threads, compare history, prompt suites, and the key vault persist locally in IndexedDB. Compare runs stream in parallel outside the chat queue, timing each answer as tokens arrive. With a BYOK key, requests stream from the browser straight to the provider, and Ollama runs through its OpenAI-compatible endpoint. A small Hono API on AWS Lambda serves only the shared Gemini and OpenRouter models, authenticating Clerk JWTs and streaming through the Vercel AI SDK behind a Cloudflare Pages proxy secret.",
+      "architecture": "A React 19 and React Router 8 SPA on Cloudflare Pages, with Jotai state and a TipTap composer. Threads, compare history, prompt suites, and the key vault persist locally in IndexedDB. Compare runs stream in parallel outside the chat queue, timing each answer as tokens arrive. With a BYOK key, requests stream from the browser straight to the provider, signed in or not, and Ollama runs through its OpenAI-compatible endpoint. OpenRouter keys can come from an OAuth PKCE sign-in, with the code exchanged in the browser so the key never reaches Polychat's servers. A small Hono API on AWS Lambda serves only the shared Gemini and OpenRouter models, authenticating Clerk JWTs and streaming through the Vercel AI SDK behind a Cloudflare Pages proxy secret.",
       "engineering": [
         "Speed metrics measured from the live stream, with reasoning tokens excluded from tokens per second",
         "Per-column retry, so one failed model never forces a rerun of the others",
@@ -63,8 +66,9 @@
         "Wide runs flush streams less often and render Markdown from a deferred value, keeping eight live columns responsive",
         "Minimal server surface: the shared API hosts only Gemini and OpenRouter, and every other provider runs in the browser with the user's key",
         "Provider failures name the fix, such as a rejected key, a rate limit, an unknown model, or an unreachable Ollama server",
-        "Envelope encryption: provider keys sealed with a random AES-GCM vault key, wrapped by PBKDF2-SHA-256 (600,000 iterations)",
-        "Optional WebAuthn PRF device unlock, with passphrase recovery as the fallback, and no vault stored on the server",
+        "Envelope encryption: provider keys sealed with a random AES-GCM vault key, wrapped once per unlock method: an HKDF-SHA-256 key from each passkey's WebAuthn PRF output, and an optional PBKDF2-SHA-256 (600,000 iterations) backup passphrase",
+        "Multiple passkeys per vault, each with its own user handle so adding a device never replaces one, nothing unlocked on page load, and no vault stored on the server",
+        "OAuth PKCE for OpenRouter with a single-use, tab-scoped verifier, a state check, a same-site return path, and the key bound to the account that started the sign-in",
         "Type-safe model catalog: provider-compatible model IDs derived from the AI SDK types",
         "Locked-down API: Clerk JWT checks with an authorized-parties allowlist, plus a proxy secret in production"
       ],
@@ -128,6 +132,51 @@
         "Cloudflare Pages",
         "Playwright",
         "Vitest"
+      ]
+    }
+  },
+  {
+    "name": "Warden",
+    "slug": "warden",
+    "context": "Android app - Open source",
+    "outcome": "Lets picky banking and payment apps run without switching developer settings off and on by hand.",
+    "description": "An Android app that switches off Developer options, USB and wireless debugging, and accessibility services while picky apps are open, then restores the exact previous state when you leave. Nothing is spoofed or hidden.",
+    "homepageUrl": "https://warden.abdulsamad.dev",
+    "githubUrl": "https://github.com/abdulsamad/warden",
+    "details": {
+      "highlights": [
+        "Pick the apps to watch and what to switch off: USB and wireless debugging, Developer options, and all or chosen accessibility services",
+        "Settings are really switched off, not spoofed, so a watched app sees a clean phone because it is one",
+        "Restores the exact previous state about 15 seconds after you leave, or as soon as the screen turns off, with the same accessibility services in the same order",
+        "Protected launch home screen shortcuts for apps that check the instant they open: settings go off first, then the app opens, and the shortcuts fit in a folder",
+        "System screens a watched app opens, such as Google sign-in, SMS code prompts, file pickers, and the passkey sheet, count as part of that app",
+        "No computer needed on Android 11+: the one-time secure-settings grant runs on the phone through Shizuku instead of adb",
+        "Guided setup with phone-specific steps for Samsung, Xiaomi, Oppo, OnePlus, and Vivo, plus an on-device self-test that proves each change sticks",
+        "Pause, a Quick Settings tile, an activity log, failure alerts, and a status notification that counts down to the restore and can be hidden"
+      ],
+      "problem": "Banking, payment, trading, and government ID apps, and a few games, refuse to run while Developer options, USB debugging, or an accessibility app is on. For a developer who relies on those settings, that means switching them off by hand before opening the app and remembering to put them back afterwards. Warden does both automatically, and honestly: the settings are genuinely off while the app is open, not hidden from it.",
+      "architecture": "A single-module, single-process Kotlin app with a Jetpack Compose UI. A foreground service polls UsageStatsManager for the app in front, every 750 ms only while the screen is on, instead of running an accessibility service of its own. When a watched app appears, it saves a snapshot of the current settings to DataStore, then switches the chosen ones off through SettingsController, the only code that writes secure settings. Leaving starts a 15-second grace period before the snapshot is restored. Protected launch shortcuts open an invisible trampoline activity that asks the service to protect the app, waits for it to confirm, then opens the app. The optional no-computer grant runs inside Shizuku's process through a single AIDL call that only runs pm grant.",
+      "engineering": [
+        "Crash-safe by ordering: the snapshot is saved before anything is switched off, so a kill, force stop, reboot, or update mid-session is restored on the next start",
+        "Verified writes: every secure-settings change is read back, so phones that silently revert a setting are reported instead of trusted",
+        "One writer behind a process-wide mutex, so a self-test can never interleave with a real session",
+        "Every restore path runs non-cancellable, so coroutine cancellation can never leave settings switched off",
+        "Guards against double restores, and against a late boot broadcast restoring settings while a watched app is already open",
+        "Compare-and-set launch holds, so an older shortcut tap ending never clears a newer one",
+        "Private by design: no INTERNET permission, and app data excluded from cloud backup and device transfer so a snapshot can never restore stale values on another phone",
+        "Large text, TalkBack, tablets and foldables, and the system remove-animations setting are all supported",
+        "Signed releases with a published certificate fingerprint and one APK per release, so Obtainium can auto-update it"
+      ],
+      "technologies": [
+        "Kotlin",
+        "Jetpack Compose",
+        "Coroutines and Flow",
+        "Material 3",
+        "DataStore",
+        "UsageStatsManager",
+        "Shizuku",
+        "AIDL",
+        "Astro"
       ]
     }
   }
