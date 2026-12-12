@@ -1,6 +1,15 @@
 ---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import projects from '@data/projects.json';
 import { githubRepositoriesUrl } from '@utils/github';
+
+// One screenshot per project, matched by slug (src/assets/projects/<slug>.png). Projects without one render text-only.
+const screenshots: Record<string, ImageMetadata> = Object.fromEntries(
+  Object.entries(import.meta.glob<{ default: ImageMetadata }>('../assets/projects/*.{png,jpg,jpeg,webp}', { eager: true })).map(
+    ([path, module]) => [path.replace(/^.*\/|\.\w+$/g, ''), module.default],
+  ),
+);
 ---
 
 <section class="projects" id="projects" aria-labelledby="projects-title" data-analytics-section="projects" data-reveal>
@@ -12,6 +21,11 @@ import { githubRepositoriesUrl } from '@utils/github';
       <article class="project-card" data-project-card data-project-repo={project.slug}>
         <button class="project-card-button" type="button" data-project-open aria-label={`Open details for ${project.name}`}>
           <span class="project-card-top"><span class="project-index">0{index + 1}</span><span class="project-card-arrow" aria-hidden="true">↗</span></span>
+          {screenshots[project.slug] && (
+            <span class="project-card-shot">
+              <Picture src={screenshots[project.slug]} formats={['avif', 'webp']} widths={[480, 720, 960, 1280, 1600]} sizes="(max-width: 42rem) calc(100vw - 5rem), 32rem" alt="" loading="lazy" decoding="async" />
+            </span>
+          )}
           <span class="project-card-context">{project.context}</span>
           <span class="project-card-title">{project.name}</span>
           <span class="project-card-description">{project.outcome}</span>
@@ -35,6 +49,7 @@ import { githubRepositoriesUrl } from '@utils/github';
         <p class="eyebrow">Project details</p><h2 id="project-modal-title" data-project-modal-title></h2><p data-project-modal-description></p>
         <div class="project-modal-actions"><a data-project-modal-homepage target="_blank" rel="noopener" hidden data-track="portfolio_project_link_clicked" data-track-link="homepage" data-track-surface="project_modal">Live site <span aria-hidden="true">↗</span></a><a data-project-modal-github target="_blank" rel="noopener" hidden data-track="portfolio_project_link_clicked" data-track-link="github" data-track-surface="project_modal">GitHub <span aria-hidden="true">↗</span></a></div>
       </header>
+      <figure class="project-modal-shot" data-project-modal-shot hidden></figure>
       <div class="project-readme" data-project-details aria-live="polite"><h3>Highlights</h3><ul data-project-highlights></ul><h3>Problem solved</h3><p data-project-problem></p><h3>Architecture</h3><p data-project-architecture></p><h3>Under the hood</h3><ul data-project-engineering></ul><h3>Technologies</h3><ul data-project-technologies></ul></div>
     </form>
   </dialog>
@@ -47,6 +62,8 @@ import { githubRepositoriesUrl } from '@utils/github';
   // (navigate) makes it a page navigation, which refetches the page and scrolls to the top. history.state is
   // passed through so the router keeps its index and saved scroll position for this entry.
   const projectParam = 'project';
+  // The modal reuses the card's build-optimized <picture> (same AVIF/WebP srcset); only the layout width differs.
+  const modalShotSizes = '(max-width: 58rem) calc(100vw - 5rem), 52rem';
   const setProjectParam = (slug: string | null) => {
     const url = new URL(window.location.href);
     if (slug) url.searchParams.set(projectParam, slug);
@@ -66,7 +83,19 @@ import { githubRepositoriesUrl } from '@utils/github';
     const architecture = modal?.querySelector<HTMLElement>('[data-project-architecture]');
     const technologies = modal?.querySelector<HTMLElement>('[data-project-technologies]');
     const engineering = modal?.querySelector<HTMLElement>('[data-project-engineering]');
-    if (!grid || !modal || !title || !description || !homepage || !github || !highlights || !problem || !architecture || !engineering || !technologies) return;
+    const shot = modal?.querySelector<HTMLElement>('[data-project-modal-shot]');
+    if (!grid || !modal || !title || !description || !homepage || !github || !highlights || !problem || !architecture || !engineering || !technologies || !shot) return;
+
+    const renderShot = (slug: string, name: string) => {
+      const cardPicture = grid.querySelector(`[data-project-repo="${CSS.escape(slug)}"] .project-card-shot picture`);
+      if (!cardPicture) { shot.replaceChildren(); shot.hidden = true; return; }
+      const picture = cardPicture.cloneNode(true) as HTMLElement;
+      picture.querySelectorAll('source, img').forEach((element) => element.setAttribute('sizes', modalShotSizes));
+      const image = picture.querySelector('img');
+      if (image) { image.alt = `${name} interface`; image.loading = 'eager'; }
+      shot.replaceChildren(picture);
+      shot.hidden = false;
+    };
 
     const renderList = (element: HTMLElement, items: string[]) => element.replaceChildren(...items.map((text) => { const item = document.createElement('li'); item.textContent = text; return item; }));
     const openProject = (slug: string, method: 'card' | 'deep_link') => {
@@ -80,6 +109,7 @@ import { githubRepositoriesUrl } from '@utils/github';
       if (project.githubUrl) github.href = project.githubUrl;
       homepage.setAttribute('data-track-project_slug', project.slug);
       github.setAttribute('data-track-project_slug', project.slug);
+      renderShot(project.slug, project.name);
       renderList(highlights, project.details.highlights);
       problem.textContent = project.details.problem;
       architecture.textContent = project.details.architecture;

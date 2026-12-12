@@ -44,6 +44,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--brand-primary-3
 .project-card-arrow { color: var(--color-text-muted); font-size: 1.3rem; transition: transform var(--transition-fast), color var(--transition-fast); }
 .project-card:hover .project-card-arrow { color: var(--color-text); }
 .project-card-context { margin-top: 2.5rem; color: var(--color-text-muted); font-size: 0.78rem; }
+.project-card-shot { display: block; margin-top: 1.25rem; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--color-border); background: var(--color-bg); }
+.project-card-shot picture { display: block; height: 100%; }
+.project-card-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; opacity: 0.8; transition: opacity var(--transition-fast), transform 400ms var(--ease-out); }
+.project-card:hover .project-card-shot img, .project-card:focus-within .project-card-shot img { opacity: 1; }
+.project-card-shot + .project-card-context { margin-top: 1.5rem; }
 .project-card-title { display: block; margin-top: 0.45rem; color: var(--color-text); font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 800; letter-spacing: -0.06em; line-height: 1.1; }
 .project-card-description { display: block; max-width: 28rem; margin-top: 0.8rem; color: var(--color-text-muted); font-size: 0.98rem; line-height: 1.65; }
 .project-meta { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: auto; padding-top: 1.5rem; }
@@ -75,6 +80,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--brand-primary-3
 .project-modal-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
 .project-modal-actions a { padding: 0.55rem 0.85rem; border: 1px solid var(--color-border-accent); color: var(--brand-primary-200); font-size: 0.85rem; text-decoration: none; }
 .project-modal-actions a:hover { border-color: var(--color-border-strong); color: var(--color-text); }
+.project-modal-shot { margin: 2rem 0 0; border: 1px solid var(--color-border); background: var(--color-surface); }
+.project-modal-shot picture, .project-modal-shot img { display: block; width: 100%; height: auto; }
 .project-readme { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--color-border); }
 .project-readme h3 { margin: 2rem 0 0.75rem; line-height: 1.2; }
 .project-readme p, .project-readme li { color: var(--color-text-muted); }
@@ -112,6 +119,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--brand-primary-3
   .button:hover { transform: translateY(-2px); }
   .project-card:hover { transform: translateY(-4px); }
   .project-card:hover .project-card-arrow { transform: translate(0.2rem, -0.2rem); }
+  .project-card:hover .project-card-shot img { transform: scale(1.025); }
   .writing-card:hover { transform: translateY(-3px); }
   .project-modal-close:hover { transform: rotate(90deg); }
   .button:active { transform: scale(0.97); }
