@@ -41,36 +41,39 @@
   {
     "name": "Polychat",
     "slug": "polychat",
-    "context": "LLM evaluation workspace - Local-first",
-    "outcome": "Benchmarks up to eight models on speed and answer quality, blind, in one private workspace.",
-    "description": "A local-first AI workspace for chatting with and evaluating cloud and local LLMs side by side, with blind judging, speed metrics, and an encrypted bring-your-own-key vault.",
+    "context": "AI chat workspace - Local-first",
+    "outcome": "Chat with any model, compare up to eight side by side, and analyze files with Python that runs in your browser.",
+    "description": "A local-first AI workspace for Gemini, GPT, Claude, Mistral, DeepSeek, OpenRouter and local Ollama models. Compare answers side by side, analyze data with in-browser Python, and keep your chats and API keys in your own browser.",
     "homepageUrl": "https://polychat.abdulsamad.dev",
     "githubUrl": "https://github.com/abdulsamad/polychat",
     "details": {
       "highlights": [
-        "Run one prompt against up to eight models in parallel, one pane per model, and compare time to first token, tokens per second, cost, and answer quality",
-        "Blind judging with rubric scores and a local win-rate leaderboard, so model names never bias the verdict",
-        "Experiment controls: per-model temperature, token limit, and profile, one to three samples each, image inputs, and follow-up turns",
-        "Prompt suites with a results report covering per-model wins, rubric scores, latency, speed, cost, and a per-prompt outcome grid, plus JSON or CSV export",
-        "Review image and video runs in a full-screen viewer and vote without leaving it",
-        "Gemini, OpenAI, Anthropic, Mistral, DeepSeek, and OpenRouter keys plus local Ollama models, with models discovered from each key or server, no account needed, and OpenRouter connected by signing in instead of copying a key",
-        "Full chat workspace: per-thread models, profiles, languages, and context length, background streaming across threads, edit and regenerate, image and video generation, and drag-and-drop file attachments",
-        "Rich answers: Markdown, math, sandboxed HTML previews, and SVG and Mermaid diagrams that open full screen to pan and zoom, with each chat's speed and time to first token",
-        "Threads, history, and keys stay in your browser, in an encrypted BYOK vault unlocked by one or more passkeys or an optional backup passphrase"
+        "Run one prompt against up to eight models in parallel and compare time to first token, tokens per second, cost, and answer quality",
+        "Blind judging with rubric scores and a local win-rate leaderboard, plus saved prompt suites and JSON or CSV export",
+        "Data analysis on your own key: models write and run Python in a browser sandbox, reading CSV, Excel, JSON, Parquet, Word, PowerPoint, and PDF files",
+        "Interactive charts from waterfalls to Sankey diagrams, plus Excel, Word, PowerPoint, and PDF files to download",
+        "Projects that group chats under shared instructions and files, and custom assistants with their own instructions and preferred model",
+        "Web search through the model's own search or your Firecrawl key, with one tap to turn it off",
+        "Bring keys for Gemini, OpenAI, Anthropic, Mistral, DeepSeek, and OpenRouter, or run local Ollama models, with no account needed",
+        "Image and video generation, with the video price shown before you send where the model lists one",
+        "Export a chat as a single HTML page with its charts and diagrams, or back up everything except your keys to one file",
+        "Chats, files, and history stay in your browser, and saved keys sit in an encrypted vault unlocked by a passkey or backup passphrase"
       ],
-      "problem": "I built Polychat for my own model testing. When a new model ships, I use it to check how fast it really is and how good its answers are against the ones I already use, often through OpenRouter or locally through Ollama. Blind judging keeps the comparison honest, since I rate answers before seeing which model wrote them. It also replaces juggling separate provider apps, and keeps conversations and API keys on my device.",
-      "architecture": "A React 19 and React Router 8 SPA on Cloudflare Pages, with Jotai state and a TipTap composer. Threads, compare history, prompt suites, and the key vault persist locally in IndexedDB. Compare runs stream in parallel outside the chat queue, timing each answer as tokens arrive. With a BYOK key, requests stream from the browser straight to the provider, signed in or not, and Ollama runs through its OpenAI-compatible endpoint. OpenRouter keys can come from an OAuth PKCE sign-in, with the code exchanged in the browser so the key never reaches Polychat's servers. A small Hono API on AWS Lambda serves only the shared Gemini and OpenRouter models, authenticating Clerk JWTs and streaming through the Vercel AI SDK behind a Cloudflare Pages proxy secret.",
+      "problem": "I built Polychat for my own model testing. When a new model ships, I use it to check how fast it really is and how good its answers are against the ones I already use, often through OpenRouter or locally through Ollama. Blind judging keeps the comparison honest, since I rate answers before seeing which model wrote them. It has since grown into a full workspace for chats, files, and data analysis, so I don't have to juggle separate provider apps, and my conversations and API keys stay on my device.",
+      "architecture": "A React 19 and React Router 8 SPA on Cloudflare Pages, with Jotai state and a TipTap composer. Chats, projects, files, and compare history live in IndexedDB through Dexie, with one row per message and each file stored once, separately from the messages that use it. The encrypted key vault has a database of its own. With your own key, requests stream from the browser straight to the provider, and Ollama runs through its OpenAI-compatible endpoint. When a model writes Python, it runs on Pyodide in a Web Worker inside a hidden, sandboxed iframe with no network access. Compare runs stream in parallel outside the chat queue, timing each answer as tokens arrive. A small Hono API on AWS Lambda serves only the shared Gemini and OpenRouter models, authenticating Clerk JWTs and streaming through the Vercel AI SDK behind a Cloudflare Pages proxy secret.",
       "engineering": [
+        "Locked-down Python: an opaque-origin iframe keeps model-written code away from the app's page, storage, and keys, its content policy blocks all network access, and its output is validated like any outside input",
+        "Python loads on demand: Pyodide and its libraries are pinned and checked against SHA-256 hashes, and heavier ones like SciPy download only when code imports them",
+        "Content-addressed files: each attachment is stored once under its SHA-256 hash, and messages keep only a pointer to it",
+        "Guards against malicious pages: with Firecrawl, a model can open only pages you linked or a search found, and images it links to on other sites wait for your click",
+        "Typed backups: every browser storage key must declare how it is backed up or why it is not, so a new one that is missed fails the type check",
         "Speed metrics measured from the live stream, with reasoning tokens excluded from tokens per second",
         "Per-column retry, so one failed model never forces a rerun of the others",
-        "One module owns the compare slot rules: eight columns, at most four on shared keys, enforced in the pickers and at run start",
         "Wide runs flush streams less often and render Markdown from a deferred value, keeping eight live columns responsive",
         "Minimal server surface: the shared API hosts only Gemini and OpenRouter, and every other provider runs in the browser with the user's key",
-        "Provider failures name the fix, such as a rejected key, a rate limit, an unknown model, or an unreachable Ollama server",
         "Envelope encryption: provider keys sealed with a random AES-GCM vault key, wrapped once per unlock method: an HKDF-SHA-256 key from each passkey's WebAuthn PRF output, and an optional PBKDF2-SHA-256 (600,000 iterations) backup passphrase",
         "Multiple passkeys per vault, each with its own user handle so adding a device never replaces one, nothing unlocked on page load, and no vault stored on the server",
         "OAuth PKCE for OpenRouter with a single-use, tab-scoped verifier, a state check, a same-site return path, and the key bound to the account that started the sign-in",
-        "Type-safe model catalog: provider-compatible model IDs derived from the AI SDK types",
         "Locked-down API: Clerk JWT checks with an authorized-parties allowlist, plus a proxy secret in production"
       ],
       "technologies": [
@@ -86,7 +89,8 @@
         "AWS Lambda",
         "Cloudflare Pages",
         "Clerk",
-        "localForage"
+        "Dexie",
+        "Pyodide"
       ]
     }
   },
