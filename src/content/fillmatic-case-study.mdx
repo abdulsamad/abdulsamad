@@ -1,0 +1,75 @@
+## The problem
+
+Putting text in an input sounds like one line of code: `input.value = 'Jane'`. On a modern form, that often fails:
+
+- React tracks input values itself, so a plain write can appear on screen without ever reaching the app's state.
+- Many dropdowns, date pickers and switches are custom widgets, not form controls.
+- Rich-text editors keep their own copy of the document.
+- Some fields only appear after you fill in another one.
+- A form can be split across iframes or sit inside shadow DOM.
+
+## How it works
+
+The popup, settings page and side panel never touch the page. They send validated messages to a content script in each frame, which is the only part that changes the page. A fill then runs in order:
+
+1. Run any matching Recipes, which are interactions the user has recorded for tricky widgets.
+2. Fill the native inputs, one at a time.
+3. Wait for the page to stop changing, then fill any inputs that have just appeared.
+4. Run Recipes for widgets that appeared late.
+5. Fill custom widgets, then rich-text editors.
+
+If one field fails, it's reported and the rest of the form still gets filled. Settings and saved automations stay in Chrome's local storage, and no server handles autofill data.
+
+## Three problems worth explaining
+
+### 1. Making React notice the change
+
+React adds its own value tracking to each input, so assigning `input.value` directly can hide the change from it. FillMatic calls the browser's original setter from `HTMLInputElement.prototype`, then sends the events a real edit would produce.
+
+Checkboxes and radios needed a different approach. React commits their state on click, so FillMatic performs a real click instead of setting `checked`.
+
+### 2. Knowing when a page is ready
+
+A fixed delay is either too short on a slow page or wasted time on a fast one. FillMatic uses a `MutationObserver` to wait until the page has been quiet for a moment (150 ms by default), with a hard time limit so a constantly changing page can't block the fill.
+
+Shadow DOM made this harder. Attaching a shadow root doesn't trigger a mutation event, so the wait does one last check for new roots before it finishes.
+
+### 3. Adding AI without making it worse
+
+FillMatic can optionally use Gemini Nano, which runs on the user's device, to work out what a field means. I built an evaluation suite to find out whether it helped. At first, it didn't:
+
+| Stage | Rules only | Rules + AI | Correct answers the AI broke\* |
+|---|---|---|---|
+| Early version | 94% | 88% | 54 |
+| After adding a gate | 94% | 94% | 0 |
+| After adding harder pages in more languages | 78% | 96% | 0 |
+
+\*Counted across three runs of every page.
+
+The fix was to give the model a smaller job. It's only asked about fields the rules can't identify, and it describes each one in plain English. The rules then decide what that description means, and can reject it.
+
+The test pages changed between stages, so the last row can't be compared directly with the first two. Three results from the latest run show where the AI helps:
+
+- **Languages with no built-in keywords:** 41% to 98%
+- **Pages written without sight of the AI code or results:** 74% to 94%
+- **Common real-world form patterns:** 96% with or without AI
+
+The rules already handle common forms, so the AI stays optional and off by default.
+
+## Quality and releases
+
+- 193 test files, with a 90% coverage minimum enforced on measured code
+- Playwright tests that load the packaged extension in real Chromium and cover React inputs, a Radix Select, rich-text editors, shadow DOM and iframes
+- Tagged releases that are tested, packaged and published to the Chrome Web Store through GitHub Actions
+
+I used AI coding tools for parts of the implementation.
+
+## Tradeoffs and limits
+
+- **Partial fills are normal.** A frame can disappear in the middle of a fill, so FillMatic reports what it couldn't reach instead of failing the whole run.
+- **Related dates can disagree across iframes.** Names and emails match in every frame, but a check-in date in one frame isn't linked to a check-out date in another. The likely fix is to generate shared dates before the fill starts.
+- **Browser tests run locally before a release, not in CI.** This saves GitHub Actions minutes, but relies on me to run them.
+
+## What I took from it
+
+Measure an AI feature against the simplest version that works. Without the evaluation suite, I could have shipped a model that made the product worse. The numbers led to a smaller role for the AI, and a better result.

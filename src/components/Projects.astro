@@ -34,7 +34,8 @@ const screenshots: Record<string, ImageMetadata> = Object.fromEntries(
           </span>
           <span class="project-card-cta">View details <span aria-hidden="true">↘</span></span>
         </button>
-        {project.githubUrl && <a class="project-card-github" href={project.githubUrl} target="_blank" rel="noopener" aria-label={`View ${project.name} on GitHub`} data-track="portfolio_project_link_clicked" data-track-project_slug={project.slug} data-track-link="github" data-track-surface="project_card">GitHub ↗</a>}
+        {project.caseStudyUrl && <a class="project-card-github" href={project.caseStudyUrl} aria-label={`Read the ${project.name} case study`} data-track="portfolio_project_link_clicked" data-track-project_slug={project.slug} data-track-link="case_study" data-track-surface="project_card">Case study →</a>}
+        {!project.caseStudyUrl && project.githubUrl && <a class="project-card-github" href={project.githubUrl} target="_blank" rel="noopener" aria-label={`View ${project.name} on GitHub`} data-track="portfolio_project_link_clicked" data-track-project_slug={project.slug} data-track-link="github" data-track-surface="project_card">GitHub ↗</a>}
       </article>
     ))}
   </div>
@@ -47,7 +48,7 @@ const screenshots: Record<string, ImageMetadata> = Object.fromEntries(
     <form class="project-modal-shell" id="project-modal-form" method="dialog">
       <header class="project-modal-header">
         <p class="eyebrow">Project details</p><h2 id="project-modal-title" data-project-modal-title></h2><p data-project-modal-description></p>
-        <div class="project-modal-actions"><a data-project-modal-homepage target="_blank" rel="noopener" hidden data-track="portfolio_project_link_clicked" data-track-link="homepage" data-track-surface="project_modal">Live site <span aria-hidden="true">↗</span></a><a data-project-modal-github target="_blank" rel="noopener" hidden data-track="portfolio_project_link_clicked" data-track-link="github" data-track-surface="project_modal">GitHub <span aria-hidden="true">↗</span></a></div>
+        <div class="project-modal-actions"><a data-project-modal-case-study hidden data-track="portfolio_project_link_clicked" data-track-link="case_study" data-track-surface="project_modal">Case study <span aria-hidden="true">→</span></a><a data-project-modal-homepage target="_blank" rel="noopener" hidden data-track="portfolio_project_link_clicked" data-track-link="homepage" data-track-surface="project_modal">Live site <span aria-hidden="true">↗</span></a><a data-project-modal-github target="_blank" rel="noopener" hidden data-track="portfolio_project_link_clicked" data-track-link="github" data-track-surface="project_modal">GitHub <span aria-hidden="true">↗</span></a></div>
       </header>
       <figure class="project-modal-shot" data-project-modal-shot hidden></figure>
       <div class="project-readme" data-project-details aria-live="polite"><h3>Highlights</h3><ul data-project-highlights></ul><h3>Problem solved</h3><p data-project-problem></p><h3>Architecture</h3><p data-project-architecture></p><h3>Under the hood</h3><ul data-project-engineering></ul><h3>Technologies</h3><ul data-project-technologies></ul></div>
@@ -78,13 +79,14 @@ const screenshots: Record<string, ImageMetadata> = Object.fromEntries(
     const description = modal?.querySelector<HTMLElement>('[data-project-modal-description]');
     const homepage = modal?.querySelector<HTMLAnchorElement>('[data-project-modal-homepage]');
     const github = modal?.querySelector<HTMLAnchorElement>('[data-project-modal-github]');
+    const caseStudy = modal?.querySelector<HTMLAnchorElement>('[data-project-modal-case-study]');
     const highlights = modal?.querySelector<HTMLElement>('[data-project-highlights]');
     const problem = modal?.querySelector<HTMLElement>('[data-project-problem]');
     const architecture = modal?.querySelector<HTMLElement>('[data-project-architecture]');
     const technologies = modal?.querySelector<HTMLElement>('[data-project-technologies]');
     const engineering = modal?.querySelector<HTMLElement>('[data-project-engineering]');
     const shot = modal?.querySelector<HTMLElement>('[data-project-modal-shot]');
-    if (!grid || !modal || !title || !description || !homepage || !github || !highlights || !problem || !architecture || !engineering || !technologies || !shot) return;
+    if (!grid || !modal || !title || !description || !homepage || !github || !caseStudy || !highlights || !problem || !architecture || !engineering || !technologies || !shot) return;
 
     const renderShot = (slug: string, name: string) => {
       const cardPicture = grid.querySelector(`[data-project-repo="${CSS.escape(slug)}"] .project-card-shot picture`);
@@ -107,8 +109,11 @@ const screenshots: Record<string, ImageMetadata> = Object.fromEntries(
       if (project.homepageUrl) homepage.href = project.homepageUrl;
       github.hidden = !project.githubUrl;
       if (project.githubUrl) github.href = project.githubUrl;
+      caseStudy.hidden = !project.caseStudyUrl;
+      if (project.caseStudyUrl) caseStudy.href = project.caseStudyUrl;
       homepage.setAttribute('data-track-project_slug', project.slug);
       github.setAttribute('data-track-project_slug', project.slug);
+      caseStudy.setAttribute('data-track-project_slug', project.slug);
       renderShot(project.slug, project.name);
       renderList(highlights, project.details.highlights);
       problem.textContent = project.details.problem;

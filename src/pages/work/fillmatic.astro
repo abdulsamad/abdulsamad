@@ -1,0 +1,215 @@
+---
+import { Picture } from 'astro:assets';
+import Layout from '@layouts/Layout.astro';
+import { Content } from '@content/fillmatic-case-study.mdx';
+import screenshot from '../../assets/projects/fillmatic.png';
+
+const storeUrl =
+  'https://chromewebstore.google.com/detail/fillmatic/mpkjmebmnkhpfomlopbehcpmgmfndfje';
+---
+
+<Layout
+  title="FillMatic case study - Abdul Samad Ansari"
+  description="How I built a Chrome extension that fills React inputs, custom widgets and rich-text editors, and why its first AI version made it worse.">
+  <main class="site-main case-study">
+    <article aria-labelledby="case-study-title" data-analytics-section="case_study">
+      <header>
+        <p class="eyebrow">Case study</p>
+        <h1 id="case-study-title">FillMatic: filling the forms that autofill can't</h1>
+        <p class="case-study-lede">
+          FillMatic is a Chrome extension that fills web forms with realistic test data in one
+          click. It's for developers and QA engineers who test the same forms over and over.
+        </p>
+        <div class="intro-actions">
+          <a
+            class="button button-primary"
+            href="https://fillmatic.abdulsamad.dev"
+            target="_blank"
+            rel="noopener"
+            data-track="portfolio_project_link_clicked"
+            data-track-project_slug="fillmatic"
+            data-track-link="homepage"
+            data-track-surface="case_study">
+            Website and demo <span aria-hidden="true">↗</span>
+          </a>
+          <a
+            class="button"
+            href={storeUrl}
+            target="_blank"
+            rel="noopener"
+            data-track="portfolio_project_link_clicked"
+            data-track-project_slug="fillmatic"
+            data-track-link="chrome_web_store"
+            data-track-surface="case_study">
+            Chrome Web Store <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <dl class="case-study-facts">
+          <div>
+            <dt>Role</dt>
+            <dd>Solo developer: product, engineering, design and releases</dd>
+          </div>
+          <div>
+            <dt>Timeline</dt>
+            <dd>First commit in August 2024, still in active development</dd>
+          </div>
+          <div>
+            <dt>Stack</dt>
+            <dd>TypeScript, React, Vite, Astro, Zustand, Playwright, Vitest</dd>
+          </div>
+          <div>
+            <dt>Source</dt>
+            <dd>Private. I'm happy to walk through the code in an interview.</dd>
+          </div>
+        </dl>
+      </header>
+      <Picture
+        class="case-study-shot"
+        src={screenshot}
+        formats={['avif', 'webp']}
+        widths={[480, 864]}
+        sizes="(max-width: 48rem) calc(100vw - 2rem), 46rem"
+        alt="FillMatic interface"
+        loading="eager"
+        fetchpriority="high"
+      />
+      <div class="case-study-body"><Content /></div>
+    </article>
+    <div class="intro-actions">
+      <a class="button" href="/#projects"><span aria-hidden="true">←</span> All projects</a>
+      <a
+        class="button button-primary"
+        href="/email"
+        data-track="portfolio_cta_clicked"
+        data-track-cta="email"
+        data-track-surface="case_study">
+        Get in touch <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .case-study {
+    max-width: 46rem;
+  }
+
+  h1 {
+    margin: 0.75rem 0 1.5rem;
+    font-size: clamp(2.2rem, 6vw, 3.6rem);
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+
+  .case-study-lede {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: clamp(1.08rem, 1.8vw, 1.25rem);
+  }
+
+  .case-study-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.25rem 2rem;
+    margin: 2.5rem 0;
+    padding-block: 1.5rem;
+    border-block: 1px solid var(--color-border);
+  }
+
+  dt {
+    color: var(--brand-primary-300);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 0.25rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+  }
+
+  .case-study-shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-border);
+  }
+
+  .case-study-body {
+    color: var(--color-text-muted);
+    font-size: 1.05rem;
+  }
+
+  .case-study-body :global(:is(h2, h3)) {
+    color: var(--color-text);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .case-study-body :global(h2) {
+    margin: 3.5rem 0 1rem;
+    font-size: clamp(1.55rem, 3vw, 2rem);
+  }
+
+  .case-study-body :global(h3) {
+    margin: 2.25rem 0 0.75rem;
+    font-size: 1.25rem;
+  }
+
+  .case-study-body :global(:is(p, ul, ol, table)) {
+    margin: 0 0 1.25rem;
+  }
+
+  .case-study-body :global(:is(ul, ol)) {
+    padding-left: 1.4rem;
+  }
+
+  .case-study-body :global(ul) {
+    list-style: disc;
+  }
+
+  .case-study-body :global(ol) {
+    list-style: decimal;
+  }
+
+  .case-study-body :global(li) {
+    margin-bottom: 0.5rem;
+  }
+
+  .case-study-body :global(li::marker),
+  .case-study-body :global(strong) {
+    color: var(--color-text);
+  }
+
+  .case-study-body :global(code) {
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--color-border-accent);
+    color: var(--color-text);
+    font-size: 0.88em;
+    overflow-wrap: anywhere;
+  }
+
+  .case-study-body :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .case-study-body :global(:is(th, td)) {
+    padding: 0.7rem 0.75rem 0.7rem 0;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .case-study-body :global(th) {
+    color: var(--color-text);
+  }
+</style>

@@ -30,8 +30,9 @@ export const GET: APIRoute = ({ site }) => {
   const { name, tagline, location, skills } = frontmatter;
 
   const work = projects.map((project) => {
+    const caseStudy = project.caseStudyUrl ? ` ([case study](${origin}${project.caseStudyUrl}))` : '';
     const source = 'githubUrl' in project ? ` ([source](${project.githubUrl}))` : '';
-    return `- [${project.name}](${project.homepageUrl}): ${project.description}${source}`;
+    return `- [${project.name}](${project.homepageUrl}): ${project.description}${caseStudy}${source}`;
   });
 
   const body = [

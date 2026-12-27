@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
+import projects from '@data/projects.json';
 
-const paths = ['/'];
+const paths = ['/', ...projects.flatMap(({ caseStudyUrl }) => caseStudyUrl ?? [])];
 
 export const GET: APIRoute = ({ site }) => {
   const origin = site ?? new URL('https://abdulsamad.dev');
